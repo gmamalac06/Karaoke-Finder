@@ -146,6 +146,31 @@ export default function SearchScreen() {
     if (query.trim()) addToHistory(query.trim());
   }, [query, addToHistory]);
 
+  // Build sorted letter+offset pairs for binary search during scroll
+  const sortedLetterOffsets = useMemo(() => {
+    return Object.entries(letterOffsets).sort((a, b) => a[1] - b[1]);
+  }, [letterOffsets]);
+
+  const handleScroll = useCallback(
+    (event: { nativeEvent: { contentOffset: { y: number } } }) => {
+      if (deferredQuery.trim().length > 0) return; // no headers in search mode
+      const y = event.nativeEvent.contentOffset.y;
+      // Find the last letter whose offset is <= current scroll position
+      let current = "";
+      for (const [letter, offset] of sortedLetterOffsets) {
+        if (offset <= y + 10) {
+          current = letter;
+        } else {
+          break;
+        }
+      }
+      if (current && current !== activeLetter) {
+        setActiveLetter(current);
+      }
+    },
+    [sortedLetterOffsets, deferredQuery, activeLetter]
+  );
+
   const handleLetterSelect = useCallback(
     (letter: string) => {
       Haptics.selectionAsync();
@@ -374,6 +399,8 @@ export default function SearchScreen() {
           contentContainerStyle={styles.listContent}
           scrollEnabled={listItems.length > 0}
           showsVerticalScrollIndicator={false}
+          onScroll={handleScroll}
+          scrollEventThrottle={32}
           removeClippedSubviews={Platform.OS !== "web"}
           maxToRenderPerBatch={30}
           windowSize={10}
