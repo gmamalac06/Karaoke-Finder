@@ -12,7 +12,7 @@ interface Settings {
 }
 
 const DEFAULT_SETTINGS: Settings = {
-  themeMode: "system",
+  themeMode: "light",
   accentColor: "purple",
 };
 
