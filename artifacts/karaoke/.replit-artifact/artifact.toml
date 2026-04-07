@@ -1,0 +1,27 @@
+kind = "mobile"
+previewPath = "/"
+title = "Karaoke Song Finder"
+version = "1.0.0"
+id = "artifacts/karaoke"
+router = "expo-domain"
+
+[[integratedSkills]]
+name = "expo"
+version = "1.0.0"
+
+[[services]]
+ensurePreviewReachable = "/status"
+name = "expo"
+paths = [ "/" ]
+localPort = 25382
+
+[services.development]
+run = "pnpm --filter @workspace/karaoke run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/karaoke", "run", "build" ]
+run = [ "pnpm", "--filter", "@workspace/karaoke", "run", "serve" ]
+
+[services.env]
+PORT = "25382"
+BASE_PATH = "/"

@@ -1,0 +1,8 @@
+uploads = []
+outputs = []
+
+[[generated]]
+id = "OYj2c7Qr7F8Z5mKM9_E0r"
+uri = "file://artifacts/karaoke/assets/images/icon.png"
+type = "image"
+title = "generated_image"

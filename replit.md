@@ -16,6 +16,16 @@ pnpm workspace monorepo using TypeScript. Each package manages its own dependenc
 - **API codegen**: Orval (from OpenAPI spec)
 - **Build**: esbuild (CJS bundle)
 
+## Artifacts
+
+### KaraokeFinder (`artifacts/karaoke`)
+- **Type**: Expo mobile app (React Native)
+- **Purpose**: Karaoke song search and browsing app with 30,251 songs from Megavision dataset
+- **Features**: Instant search, A-Z browse, favorites, type filters (MIDI/MP3/MTV/Video/Movie), recent search history, dark/light mode
+- **Data**: Bundled offline JSON at `assets/songs.json` — no backend needed
+- **Context providers**: FavoritesContext, SearchHistoryContext, SettingsContext (all AsyncStorage-backed)
+- **Screens**: Search (tab 1), Browse A-Z (tab 2), Favorites (tab 3), Settings (tab 4)
+
 ## Key Commands
 
 - `pnpm run typecheck` — full typecheck across all packages
