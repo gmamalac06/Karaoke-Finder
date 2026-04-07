@@ -1,4 +1,5 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
+import { Appearance } from "react-native";
 import React, { createContext, useCallback, useContext, useEffect, useState } from "react";
 
 const STORAGE_KEY = "@karaoke_settings";
@@ -26,13 +27,23 @@ const SettingsContext = createContext<SettingsContextValue>({
   updateSettings: () => {},
 });
 
+function applyTheme(mode: ThemeMode) {
+  if (mode === "system") {
+    Appearance.setColorScheme(null);
+  } else {
+    Appearance.setColorScheme(mode);
+  }
+}
+
 export function SettingsProvider({ children }: { children: React.ReactNode }) {
   const [settings, setSettings] = useState<Settings>(DEFAULT_SETTINGS);
 
   useEffect(() => {
     AsyncStorage.getItem(STORAGE_KEY).then((val) => {
       if (val) {
-        setSettings({ ...DEFAULT_SETTINGS, ...JSON.parse(val) });
+        const saved = { ...DEFAULT_SETTINGS, ...JSON.parse(val) };
+        setSettings(saved);
+        applyTheme(saved.themeMode);
       }
     });
   }, []);
@@ -41,6 +52,9 @@ export function SettingsProvider({ children }: { children: React.ReactNode }) {
     setSettings((prev) => {
       const next = { ...prev, ...partial };
       AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+      if (partial.themeMode !== undefined) {
+        applyTheme(partial.themeMode);
+      }
       return next;
     });
   }, []);

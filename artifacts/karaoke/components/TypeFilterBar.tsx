@@ -1,6 +1,6 @@
 import { Ionicons } from "@expo/vector-icons";
 import React from "react";
-import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { ScrollView, StyleSheet, Text, TouchableOpacity } from "react-native";
 import { getTypeColor, getTypeIcon, SONG_TYPES } from "@/constants/songs-data";
 import { useColors } from "@/hooks/useColors";
 
@@ -22,9 +22,6 @@ export function TypeFilterBar({ activeTypes, onToggle, counts }: Props) {
   const colors = useColors();
 
   const styles = StyleSheet.create({
-    scroll: {
-      paddingHorizontal: 12,
-    },
     btn: {
       flexDirection: "row",
       alignItems: "center",
@@ -51,7 +48,7 @@ export function TypeFilterBar({ activeTypes, onToggle, counts }: Props) {
     <ScrollView
       horizontal
       showsHorizontalScrollIndicator={false}
-      contentContainerStyle={styles.scroll}
+      contentContainerStyle={{ paddingHorizontal: 12, paddingRight: 24 }}
     >
       {SONG_TYPES.map((type) => {
         const active = activeTypes.has(type);

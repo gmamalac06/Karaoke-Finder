@@ -3,7 +3,7 @@ import { isLiquidGlassAvailable } from "expo-glass-effect";
 import { Tabs } from "expo-router";
 import { Icon, Label, NativeTabs } from "expo-router/unstable-native-tabs";
 import { SymbolView } from "expo-symbols";
-import { Feather, Ionicons } from "@expo/vector-icons";
+import { Ionicons } from "@expo/vector-icons";
 import React from "react";
 import { Platform, StyleSheet, View, useColorScheme } from "react-native";
 
@@ -15,10 +15,6 @@ function NativeTabLayout() {
       <NativeTabs.Trigger name="index">
         <Icon sf={{ default: "magnifyingglass", selected: "magnifyingglass" }} />
         <Label>Search</Label>
-      </NativeTabs.Trigger>
-      <NativeTabs.Trigger name="browse">
-        <Icon sf={{ default: "list.bullet", selected: "list.bullet" }} />
-        <Label>Browse</Label>
       </NativeTabs.Trigger>
       <NativeTabs.Trigger name="favorites">
         <Icon sf={{ default: "heart", selected: "heart.fill" }} />
@@ -79,18 +75,6 @@ function ClassicTabLayout() {
               <SymbolView name="magnifyingglass" tintColor={color} size={22} />
             ) : (
               <Ionicons name="search" size={22} color={color} />
-            ),
-        }}
-      />
-      <Tabs.Screen
-        name="browse"
-        options={{
-          title: "Browse",
-          tabBarIcon: ({ color }) =>
-            isIOS ? (
-              <SymbolView name="list.bullet" tintColor={color} size={22} />
-            ) : (
-              <Ionicons name="list" size={22} color={color} />
             ),
         }}
       />

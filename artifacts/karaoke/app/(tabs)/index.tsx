@@ -2,7 +2,6 @@ import { Ionicons } from "@expo/vector-icons";
 import * as Haptics from "expo-haptics";
 import React, { useCallback, useDeferredValue, useMemo, useRef, useState } from "react";
 import {
-  ActivityIndicator,
   FlatList,
   Platform,
   StyleSheet,
@@ -18,6 +17,10 @@ import { TypeFilterBar } from "@/components/TypeFilterBar";
 import { ALL_SONGS, SONG_TYPES, type Song } from "@/constants/songs-data";
 import { useSearchHistory } from "@/context/SearchHistoryContext";
 import { useColors } from "@/hooks/useColors";
+
+// Heights used for pre-computing scroll offsets
+const SONG_ITEM_HEIGHT = 90;  // card + marginVertical
+const HEADER_ITEM_HEIGHT = 38; // section header + marginVertical
 
 type ListItem =
   | { kind: "header"; letter: string }
@@ -55,7 +58,6 @@ export default function SearchScreen() {
           s.title.toLowerCase().includes(q) ||
           s.artist.toLowerCase().includes(q)
       );
-      // Sort: MIDI first, then by relevance (title match first)
       songs = [...songs].sort((a, b) => {
         const aTitleMatch = a.title.toLowerCase().startsWith(q);
         const bTitleMatch = b.title.toLowerCase().startsWith(q);
@@ -66,7 +68,6 @@ export default function SearchScreen() {
         return aMidi - bMidi;
       });
     } else {
-      // Sort alphabetically by title
       songs = [...songs].sort((a, b) =>
         a.title.localeCompare(b.title, undefined, { sensitivity: "base" })
       );
@@ -78,7 +79,6 @@ export default function SearchScreen() {
     if (deferredQuery.trim().length > 0) {
       return filteredSongs.map((song) => ({ kind: "song", song }));
     }
-    // Build alphabetical groups
     const items: ListItem[] = [];
     let lastLetter = "";
     for (const song of filteredSongs) {
@@ -102,13 +102,35 @@ export default function SearchScreen() {
     return letters;
   }, [filteredSongs]);
 
-  const letterPositions = useMemo(() => {
+  // Pre-compute scroll offsets for each letter header using accurate heights
+  const letterOffsets = useMemo(() => {
     const map: Record<string, number> = {};
-    listItems.forEach((item, i) => {
-      if (item.kind === "header") map[item.letter] = i;
-    });
+    let offset = 0;
+    for (const item of listItems) {
+      if (item.kind === "header") {
+        map[item.letter] = offset;
+        offset += HEADER_ITEM_HEIGHT;
+      } else {
+        offset += SONG_ITEM_HEIGHT;
+      }
+    }
     return map;
   }, [listItems]);
+
+  // getItemLayout for FlatList performance — must match the heights above
+  const getItemLayout = useCallback(
+    (_: ArrayLike<ListItem> | null | undefined, index: number) => {
+      let offset = 0;
+      for (let i = 0; i < index; i++) {
+        const it = listItems[i];
+        offset += it?.kind === "header" ? HEADER_ITEM_HEIGHT : SONG_ITEM_HEIGHT;
+      }
+      const item = listItems[index];
+      const length = item?.kind === "header" ? HEADER_ITEM_HEIGHT : SONG_ITEM_HEIGHT;
+      return { length, offset, index };
+    },
+    [listItems]
+  );
 
   const toggleType = useCallback((type: string) => {
     Haptics.selectionAsync();
@@ -128,12 +150,12 @@ export default function SearchScreen() {
     (letter: string) => {
       Haptics.selectionAsync();
       setActiveLetter(letter);
-      const idx = letterPositions[letter];
-      if (idx !== undefined) {
-        flatListRef.current?.scrollToIndex({ index: idx, animated: true });
+      const offset = letterOffsets[letter];
+      if (offset !== undefined) {
+        flatListRef.current?.scrollToOffset({ offset, animated: true });
       }
     },
-    [letterPositions]
+    [letterOffsets]
   );
 
   const showBrowse = deferredQuery.trim().length === 0;
@@ -173,12 +195,14 @@ export default function SearchScreen() {
       paddingVertical: 10,
     },
     listHeader: {
+      height: HEADER_ITEM_HEIGHT,
       paddingHorizontal: 16,
       paddingVertical: 6,
       backgroundColor: colors.muted,
       marginHorizontal: 16,
       marginVertical: 2,
       borderRadius: 8,
+      justifyContent: "center",
     },
     listHeaderText: {
       fontSize: 13,
@@ -251,6 +275,10 @@ export default function SearchScreen() {
       paddingBottom: Platform.OS === "web" ? 34 + 84 : insets.bottom + 84,
       paddingTop: 4,
     },
+    songWrapper: {
+      height: SONG_ITEM_HEIGHT,
+      justifyContent: "center",
+    },
   });
 
   const renderItem = useCallback(
@@ -263,10 +291,12 @@ export default function SearchScreen() {
         );
       }
       return (
-        <SongCard
-          song={item.song}
-          query={deferredQuery.trim() ? deferredQuery : undefined}
-        />
+        <View style={styles.songWrapper}>
+          <SongCard
+            song={item.song}
+            query={deferredQuery.trim() ? deferredQuery : undefined}
+          />
+        </View>
       );
     },
     [deferredQuery, styles]
@@ -275,15 +305,6 @@ export default function SearchScreen() {
   const keyExtractor = useCallback(
     (item: ListItem, idx: number) =>
       item.kind === "header" ? `h-${item.letter}` : `s-${item.song.num}-${idx}`,
-    []
-  );
-
-  const getItemLayout = useCallback(
-    (_: ArrayLike<ListItem> | null | undefined, index: number) => ({
-      length: 82,
-      offset: 82 * index,
-      index,
-    }),
     []
   );
 
